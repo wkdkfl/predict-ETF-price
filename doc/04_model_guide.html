@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모델·평가도구 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb; --surface:#ffffff; --surface-2:#f0f2f8; --text:#1b1f2a; --muted:#5d6475; --line:#dfe3ec;
+  --g1:#7c5cff; --g2:#8a94a6; --g3:#e0484e; --g4:#2f9e8f; --g5:#f08c00; --g6:#3b82f6;
+  --e7:#0ea5e9; --e8:#10b981; --e9:#d946ef; --e10:#64748b;
+  --shadow:0 1px 2px rgba(20,24,40,.05),0 6px 24px rgba(20,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1218; --surface:#171b24; --surface-2:#1e2330; --text:#e8ebf2; --muted:#9aa3b5; --line:#2a3040;
+    --g2:#a4adbd; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --surface:#171b24; --surface-2:#1e2330; --text:#e8ebf2; --muted:#9aa3b5; --line:#2a3040;
+  --g2:#a4adbd; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.65;font-size:15.5px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 80px}
+header.hero{padding:48px 0 28px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--g1);text-transform:uppercase}
+h1{font-size:clamp(26px,4.4vw,40px);font-weight:900;line-height:1.25;margin:8px 0 12px}
+.lead{color:var(--muted);max-width:760px;margin:0}
+nav.toc{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -16px 28px;padding:10px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav.toc::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;font-size:13px;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
+nav.toc a:hover{border-color:var(--g1)}
+nav.toc button{flex:none;margin-left:auto;font:inherit;font-size:13px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+h2.part{font-size:22px;font-weight:900;margin:48px 0 6px;display:flex;align-items:center;gap:10px}
+h2.part .tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--text);color:var(--bg)}
+.part-sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin:18px 0;border-top:5px solid var(--c,var(--g1))}
+.card h3{margin:0 0 4px;font-size:19px;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;font-size:15px;font-weight:900;flex:none}
+.star{color:var(--g5);font-size:15px}
+.q{margin:12px 0 16px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,var(--surface));border-left:4px solid var(--c);font-weight:700}
+.q small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-bottom:2px}
+.tbl{width:100%;overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-weight:700;font-size:13px;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td b{color:var(--c,var(--text))}
+.take{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:14.5px}
+.take::before{content:"👉 ";}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.box{background:var(--surface-2);border-radius:12px;padding:14px 16px}
+.box h4{margin:0 0 8px;font-size:15px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin:3px 0}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+
+/* flow diagram */
+.flow{display:flex;flex-direction:column;gap:0;margin:8px 0}
+.stage{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:stretch}
+.stage .lbl{display:flex;flex-direction:column;justify-content:center;font-weight:900;font-size:14px;padding:12px;border-radius:12px;color:#fff;background:var(--c)}
+.stage .lbl small{font-weight:500;opacity:.9;font-size:12px}
+.stage .body{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font-size:13px;font-weight:700;padding:5px 11px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,var(--surface));color:var(--text);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.pill.vs{background:transparent;border:0;color:var(--muted);font-weight:500;padding:0 2px}
+.stage .note{font-size:12.5px;color:var(--muted);width:100%}
+.arrow{display:grid;grid-template-columns:150px 1fr;gap:14px;height:30px}
+.arrow span{display:flex;justify-content:center;align-items:center;color:var(--muted);font-size:12px;gap:6px}
+.arrow span::before{content:"";width:2px;height:100%;background:var(--line);position:absolute}
+.arrow span{position:relative}
+.arrow span i{position:relative;background:var(--bg);padding:0 6px;font-style:normal;font-weight:700}
+@media (max-width:640px){.stage,.arrow{grid-template-columns:1fr}.arrow span:last-child{display:none}.stage .lbl{flex-direction:row;gap:8px;align-items:baseline}}
+
+/* lightgbm diagram */
+.lab{display:grid;grid-template-columns:1fr auto 1.4fr;gap:14px;align-items:center;margin-top:16px}
+.device{border:2px dashed var(--g5);border-radius:14px;padding:16px;text-align:center;background:color-mix(in srgb,var(--g5) 7%,var(--surface))}
+.device .big{font-size:20px;font-weight:900}
+.device .spec{font-size:12.5px;color:var(--muted);margin-top:6px}
+.lab .mid{font-size:26px;color:var(--muted)}
+.samples{display:flex;flex-direction:column;gap:6px}
+.sample{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;font-size:13px}
+.sample b{font-weight:700}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--surface-2)}
+.bar span{display:grid;place-items:center;font-size:11px;color:#fff;font-weight:700}
+.f-ar{background:#2f9e8f}.f-fin{background:#3b82f6}.f-news{background:#d946ef}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+@media (max-width:720px){.lab{grid-template-columns:1fr}.lab .mid{transform:rotate(90deg);justify-self:center}}
+
+/* score compare */
+.score{margin-top:16px}
+.srow{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+.strack{height:16px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.sfill{height:100%;border-radius:5px}
+.srow .v{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+
+/* summary */
+.sum td:first-child{white-space:nowrap;font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.defense{margin-top:40px;padding:22px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 14%,var(--surface)),color-mix(in srgb,var(--g4) 12%,var(--surface)));border:1px solid var(--line)}
+.defense h3{margin:0 0 8px;font-size:17px}
+.defense p{margin:0;font-size:15.5px;font-weight:500}
+footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">석사학위논문 · 디펜스 준비 노트</div>
+  <h1>모델과 평가도구,<br>각각 왜 썼나</h1>
+  <p class="lead">논문에 등장하는 모든 모델과 평가 방법을 <b>“논문 안에서 어떤 질문에 답하려고 들어갔는가”</b>를 기준으로 10개 그룹으로 묶었습니다. 예측 모델 6그룹(Part A), 평가 도구 4그룹(Part B)입니다.</p>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <a href="#flow">전체 흐름</a>
+  <a href="#g1">① 텍스트 변환</a>
+  <a href="#g2">② 최저 기준선</a>
+  <a href="#g3">③ 표준 벤치마크</a>
+  <a href="#g4">④ 탐색 후보</a>
+  <a href="#g5">⑤ 최종 측정 도구</a>
+  <a href="#g6">⑥ 방향성 확인</a>
+  <a href="#g7">⑦ 점수 지표</a>
+  <a href="#g8">⑧ 검증 설계</a>
+  <a href="#g9">⑨ 통계 검정</a>
+  <a href="#g10">⑩ 데이터 진단</a>
+  <a href="#summary">요약</a>
+  <button id="themeBtn" type="button" aria-label="테마 전환">🌓 테마</button>
+</nav>
+
+<!-- ============ FLOW ============ -->
+<section id="flow">
+  <h2 class="part"><span class="tag">MAP</span>연구 흐름 속 모델의 위치</h2>
+  <p class="part-sub">위에서 아래로 연구가 진행된 순서입니다. 각 단계에서 쓰인 모델이 무엇을 결정했는지 보세요.</p>
+
+  <div class="flow">
+    <div class="stage" style="--c:var(--g1)">
+      <div class="lbl">재료 손질<small>그룹 ①</small></div>
+      <div class="body"><span class="pill">FinBERT</span><span class="pill">TF-IDF</span><span class="pill">PCA</span><span class="note">뉴스 헤드라인 → 감성 점수·임베딩 숫자</span></div>
+    </div>
+    <div class="arrow"><span><i>↓</i></span><span></span></div>
+
+    <div class="stage" style="--c:var(--g4)">
+      <div class="lbl">예비 실험<small>표적: 일별 수익률</small></div>
+      <div class="body"><span class="pill">21개 모델 총동원 (그룹 ④)</span><span class="pill vs">vs</span><span class="pill" style="--c:var(--g2)">Naive Mean · ARIMA · GARCH (그룹 ②)</span><span class="note">결과: 모든 모델 R² &lt; 0.03 → “수익률 수준은 예측 불가” → 표적 전환</span></div>
+    </div>
+    <div class="arrow"><span><i>↓ 실패 → 표적 변경</i></span><span></span></div>
+
+    <div class="stage" style="--c:var(--g4)">
+      <div class="lbl">모형 선택<small>무엇을 맞힐까</small></div>
+      <div class="body"><span class="pill">Ridge</span><span class="pill">RF</span><span class="pill">XGBoost (신규)</span><span class="pill">LightGBM</span><span class="pill">Stacking</span><span class="note">21개 중 대표 계열만 추리고 XGBoost 추가 → 변동성 1일·5일·10일 비교 (표 11) → 미국 0.116 / <b>0.364</b> / 0.282 → 5일 실현변동성 확정</span></div>
+    </div>
+    <div class="arrow"><span><i>↓</i></span><span></span></div>
+
+    <div class="stage" style="--c:var(--g5)">
+      <div class="lbl">본 실험 ⭐<small>표적: 5일 변동성</small></div>
+      <div class="body"><span class="pill">LightGBM 1개 · 고정 (그룹 ⑤)</span><span class="pill vs">vs</span><span class="pill" style="--c:var(--g3)">HAR-RV · GJR-GARCH (그룹 ③)</span><span class="note">미국 R² 0.363 vs HAR-RV 0.187 — 1.94배</span></div>
+    </div>
+    <div class="arrow"><span><i>↓</i></span><span></span></div>
+
+    <div class="stage" style="--c:var(--g6)">
+      <div class="lbl">방향성 확인<small>우연인가?</small></div>
+      <div class="body"><span class="pill">로지스틱 회귀</span><span class="pill">중첩 WF 상위 3개 앙상블</span><span class="note">미국 AUC 0.556 — 보정 후에도 유의한 유일한 방향성 결과</span></div>
+    </div>
+    <div class="arrow"><span><i>↓ 전 단계에 걸쳐</i></span><span></span></div>
+
+    <div class="stage" style="--c:var(--e9)">
+      <div class="lbl">평가<small>그룹 ⑦~⑩</small></div>
+      <div class="body"><span class="pill">로그 R² · AUC</span><span class="pill">8-fold Walk-Forward</span><span class="pill">블록 부트스트랩</span><span class="pill">DM 검정</span><span class="pill">VIF</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PART A ============ -->
+<h2 class="part"><span class="tag">PART A</span>예측 모델</h2>
+<p class="part-sub">“무엇을 예측하는가”가 아니라 “논문에서 무슨 역할을 하는가”로 나눴습니다.</p>
+
+<article class="card" id="g1" style="--c:var(--g1)">
+  <h3><span class="num">1</span>텍스트 → 숫자 변환 도구</h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>뉴스를 모델이 읽을 수 있는 숫자로 어떻게 바꾸나?</div>
+  <div class="tbl"><table>
+    <thead><tr><th>모델</th><th>하는 일</th><th>이 논문에서 쓴 이유</th></tr></thead>
+    <tbody>
+      <tr><td><b>FinBERT</b></td><td>금융 문장을 이해하는 언어모델. 헤드라인마다 감성(긍정·부정·중립)과 768차원 의미 벡터 추출</td><td>일반 언어모델보다 금융 표현(“guidance cut” 등)을 정확히 이해</td></tr>
+      <tr><td><b>TF-IDF</b></td><td>단어 등장 빈도로 문장을 숫자화하는 고전 방식</td><td>예비 실험에서 FinBERT와 비교할 단순 기준</td></tr>
+      <tr><td><b>PCA</b></td><td>768차원 → 15차원으로 압축</td><td>차원 과다로 인한 과적합 방지. <u>학습 구간에서만 적합</u>해 미래정보 누출 차단</td></tr>
+    </tbody>
+  </table></div>
+  <div class="take">예측 모델이 아니라 <b>재료를 손질하는 도구</b>입니다. 이 결과물이 “뉴스 피처(감성 통계 16개 + 임베딩 15개)”가 됩니다.</div>
+</article>
+
+<article class="card" id="g2" style="--c:var(--g2)">
+  <h3><span class="num">2</span>최저 기준선</h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>이 모델에 예측력이 조금이라도 있나?</div>
+  <div class="tbl"><table>
+    <thead><tr><th>모델</th><th>하는 일</th><th>이 논문에서 쓴 이유</th></tr></thead>
+    <tbody>
+      <tr><td><b>Naive Mean</b></td><td>항상 과거 평균값으로 답함</td><td>R² = 0의 기준점. 이보다 못하면 “예측력 없음”</td></tr>
+      <tr><td><b>ARIMA(1,0,1)</b></td><td>수익률 자기 과거·과거 오차로 예측하는 전통 모형</td><td>“전통 계량모형으로도 수익률은 안 맞는다” 확인 (R² ≈ 0)</td></tr>
+      <tr><td><b>GARCH(1,1)</b></td><td>변동성 군집을 반영하는 전통 모형</td><td>같은 목적. 예비 실험에서 R² ≈ 0</td></tr>
+    </tbody>
+  </table></div>
+  <div class="take">머신러닝 21개가 모두 이 기준선과 구분되지 않았습니다 → <b>“수익률 수준은 예측 불가”</b> → 표적을 변동성으로 전환한 근거.</div>
+</article>
+
+<article class="card" id="g3" style="--c:var(--g3)">
+  <h3><span class="num">3</span>변동성 분야 표준 벤치마크 <span class="star">★ 핵심</span></h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>내 모델이 기존에 쓰던 방법보다 정말 나은가?</div>
+  <div class="tbl"><table>
+    <thead><tr><th>모델</th><th>하는 일</th><th>이 논문에서 쓴 이유</th></tr></thead>
+    <tbody>
+      <tr><td><b>HAR-RV</b></td><td>어제 · 1주 평균 · 1달 평균 변동성을 섞어 예측</td><td>실현변동성 예측의 <u>사실상 표준</u>. 단순하지만 이기기 어려움</td></tr>
+      <tr><td><b>GJR-GARCH</b></td><td>GARCH + “악재가 호재보다 더 크게 흔든다” 비대칭</td><td>레버리지 효과를 반영한 대표 모형</td></tr>
+    </tbody>
+  </table></div>
+  <div class="score" aria-label="미국 5일 실현변동성 로그 R² 비교">
+    <div class="srow"><span>본 연구 (Full)</span><div class="strack"><div class="sfill" style="width:72.6%;background:var(--g5)"></div></div><span class="v">0.363</span></div>
+    <div class="srow"><span>HAR-RV</span><div class="strack"><div class="sfill" style="width:37.4%;background:var(--g3)"></div></div><span class="v">0.187</span></div>
+    <div class="srow"><span>GJR-GARCH</span><div class="strack"><div class="sfill" style="width:30.4%;background:var(--g2)"></div></div><span class="v">0.152</span></div>
+  </div>
+  <div class="take"><b>같은 표본 · 같은 분할 · 같은 로그 척도</b>로 돌려야 공정합니다. 결과 1.94배(ΔR² = 0.176) — 논문의 <b>두 번째 기여</b>.</div>
+</article>
+
+<article class="card" id="g4" style="--c:var(--g4)">
+  <h3><span class="num">4</span>탐색용 후보 모델</h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>예측이 안 되는 게 모델을 잘못 골라서인가? / 그렇다면 무엇을 맞혀야 하나?</div>
+
+  <p style="margin:0 0 12px">이 그룹의 모델들은 <b>서로 다른 두 단계</b>에서 쓰였습니다. 단계마다 표적, 모델 구성, 목적이 모두 다릅니다. 이어지는 ③단계에서는 그룹 ⑤의 최종 LightGBM 하나만 남습니다.</p>
+
+  <div class="tbl" style="margin-bottom:18px"><table>
+    <thead><tr><th></th><th>STEP 1 · 예비 실험</th><th>STEP 2 · 모형 선택 (표 11)</th><th>STEP 3 · 본 실험 (→ 그룹 ⑤)</th></tr></thead>
+    <tbody>
+      <tr><td><b>표적</b></td><td>내일 <u>수익률</u> (r<sub>t+1</sub>)</td><td><u>변동성</u>, 1일 · 5일 · 10일 비교</td><td><u>5일</u> 실현변동성 (확정)</td></tr>
+      <tr><td><b>모델</b></td><td>21개 (선형 · 커널 · 트리 · 딥러닝 · 앙상블)</td><td>5개: Ridge · RF · XGBoost · LightGBM · Stacking</td><td>LightGBM 1개 (고정)</td></tr>
+      <tr><td><b>튜닝</b></td><td>Optuna 30회</td><td>XGBoost · LightGBM만 Optuna 100회, 나머지는 고정</td><td>튜닝 없음 (고정값)</td></tr>
+      <tr><td><b>목적</b></td><td>“수익률은 예측되나?”</td><td>“어떤 <u>시계</u>를 맞혀야 하나?”</td><td>“어떤 <u>피처</u>가 기여하나?”</td></tr>
+      <tr><td><b>결론</b></td><td>전부 R² &lt; 0.03 → <b>예측 불가</b></td><td>5일에서 정점 → <b>5일 변동성 채택</b></td><td>미국 R² 0.363, HAR-RV의 1.94배</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- STEP 1 -->
+  <div class="box" style="margin-bottom:14px">
+    <h4>STEP 1 · 예비 실험: 21개 모델 총동원 → 전부 실패</h4>
+    <p style="margin:0 0 10px;font-size:14px">내일 수익률을 맞히려고 <b>텍스트 표현 3가지 × 모델 계열 여러 개</b>를 조합했습니다. 목표는 최고 성능 모델을 찾는 것이 아니었습니다. <b>“모든 종류를 다 써 봐도 안 된다”</b>를 보이는 것이었습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>텍스트 입력</th><th>모델 (개수)</th></tr></thead>
+      <tbody>
+        <tr><td><b>없음</b> (금융지표만)</td><td>Naive Mean · ARIMA · GARCH · Linear Regression · SVR · RF · LightGBM · BiLSTM <span class="chip">8</span></td></tr>
+        <tr><td><b>감성 점수</b></td><td>LightGBM <span class="chip">1</span></td></tr>
+        <tr><td><b>TF-IDF</b></td><td>RF · LightGBM · Stacking · BiLSTM · Transformer · Hybrid(RF→BiLSTM) <span class="chip">6</span></td></tr>
+        <tr><td><b>FinBERT</b></td><td>LightGBM · Ridge · Stacking · BiLSTM · Transformer <span class="chip">5</span></td></tr>
+        <tr><td><b>혼합</b></td><td>Weighted Blending (Top-3) <span class="chip">1</span></td></tr>
+      </tbody>
+    </table></div>
+    <ul style="margin-top:10px">
+      <li>결과: 최고 R²가 <b>미국 0.026 · 영국 0.001</b>, 신뢰구간은 모두 0 포함 → Naive Mean과 구분되지 않음</li>
+      <li>의미: 선형부터 딥러닝까지 다 실패했으므로 <b>“모델을 잘못 골라서”가 아니라 “수익률 자체가 예측 불가”</b>(준강형 효율시장가설과 일치)</li>
+      <li>부산물: 시차 없이 같은 날 지표를 넣으면 R² ≈ 0.65 → <b>미래정보 편향의 크기</b>를 측정한 셈</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center;color:var(--muted);font-weight:700;margin:4px 0 14px">↓ 표적을 수익률 → 변동성으로 전환 (변동성은 군집성 · 자기상관이 강해 예측 가능하다고 알려짐)</div>
+
+  <!-- STEP 2 -->
+  <div class="box" style="margin-bottom:14px">
+    <h4>STEP 2 · 모형 선택: 5개 모델로 “며칠 뒤 변동성을 맞힐까” 결정</h4>
+    <p style="margin:0 0 10px;font-size:14px">표적을 변동성으로 바꾼 뒤 21개를 다시 다 돌리지 않았습니다. 예비 실험에서 쓸 만했던 계열의 <b>대표 모델만 추리고 XGBoost를 새로 추가</b>했습니다. 그리고 <b>예측 시계를 1일 · 5일 · 10일로 바꿔 가며</b> 비교했습니다. 각 시계마다 5개 중 최고 성적을 기록했습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>모델</th><th>왜 이 5개인가 (대표 계열)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Ridge</b></td><td>선형 대표. 단순 모델로도 되는지 확인하는 기준</td></tr>
+        <tr><td><b>RF</b> (500그루, 깊이 10)</td><td>트리 · 평균형 대표</td></tr>
+        <tr><td><b>XGBoost</b> <span class="chip">신규</span></td><td>트리 · 부스팅 대표 ①. Optuna 100회 탐색</td></tr>
+        <tr><td><b>LightGBM</b></td><td>트리 · 부스팅 대표 ②. Optuna 100회 탐색</td></tr>
+        <tr><td><b>Stacking</b></td><td>위 모델들을 결합한 앙상블. 조합하면 더 나은지 확인</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin:12px 0 4px;font-size:13px;color:var(--muted);font-weight:700">표 11 · 미국, 시계별 최고 성적 (로그 스케일 R²)</p>
+    <div class="score" style="margin-top:4px">
+      <div class="srow"><span>1일 · LightGBM</span><div class="strack"><div class="sfill" style="width:23.2%;background:var(--g4)"></div></div><span class="v">0.116</span></div>
+      <div class="srow"><span><b>5일 · XGBoost</b></span><div class="strack"><div class="sfill" style="width:72.8%;background:var(--g5)"></div></div><span class="v">0.364</span></div>
+      <div class="srow"><span>10일 · LightGBM</span><div class="strack"><div class="sfill" style="width:56.4%;background:var(--g4)"></div></div><span class="v">0.282</span></div>
+      <div class="srow" style="margin-top:10px"><span style="color:var(--muted)">HAR-RV (참고)</span><div class="strack" style="background:transparent"></div><span></span></div>
+      <div class="srow"><span style="color:var(--muted)">1일 → 5일 → 10일</span><div style="font-size:13px;color:var(--muted)">0.026 → <b>0.187</b> → 0.181 &nbsp;(같은 패턴: 5일에서 정점)</div><span></span></div>
+    </div>
+    <ul style="margin-top:10px">
+      <li><b>1일이 낮은 이유</b>: 하루짜리 변동성에는 예측할 수 없는 순간 충격(잡음)이 너무 큼 → 5일 평균을 내면 잡음이 상쇄됨</li>
+      <li><b>10일이 다시 떨어지는 이유</b> (해석): 너무 먼 미래라 현재 정보의 설명력이 약해짐</li>
+      <li>영국은 모든 시계에서 0 근방이거나 음수 (최고 −0.001)</li>
+      <li>결론: <b>5일 실현변동성을 주 표적으로 확정</b>. 1일 → 5일 개선폭 ΔR² = 0.248</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center;color:var(--muted);font-weight:700;margin:4px 0 14px">↓ 표적 확정 후, 모델은 LightGBM 하나로 고정 (→ 그룹 ⑤)</div>
+
+  <div class="box" style="margin-bottom:14px;border:1px dashed var(--g5)">
+    <h4>❓ 5일 최고는 XGBoost였는데, 왜 최종 모델은 LightGBM인가?</h4>
+    <ul>
+      <li>STEP 2의 목적은 <b>“어떤 모델이 최고인가”가 아니라 “어떤 시계가 예측 가능한가”</b>를 정하는 것이었음</li>
+      <li>표 11의 XGBoost 0.364는 <b>시장별 단독 학습 + 튜닝</b> 결과이고, 최종 0.363은 <b>두 시장 합동(pooled) 학습 + 고정 LightGBM</b> 결과임 → 조건이 달라 <u>직접 비교하는 숫자가 아님</u></li>
+      <li>본 실험은 모델 간 차이가 아니라 <b>피처 간 차이</b>를 재야 하므로, 튜닝 없이 고정한 모델 하나가 필요함. 튜닝 편차가 결과에 섞이지 않도록 LightGBM을 고정값으로 사용</li>
+      <li>LightGBM은 STEP 2에서 1일 · 10일 최고였고 학습이 빨라서 부트스트랩 5,000회와 Walk-Forward 반복에 유리함</li>
+    </ul>
+  </div>
+
+  <div class="grid2">
+    <div class="box">
+      <h4>🧩 Stacking (2단계 조합)</h4>
+      <svg viewBox="0 0 320 150" width="100%" role="img" aria-label="Stacking 구조: RF, LightGBM, Ridge의 예측이 Ridge 메타학습기로 들어가 최종 예측">
+        <g font-family="inherit" font-size="11" fill="currentColor">
+          <rect x="4" y="58" width="56" height="34" rx="7" fill="none" stroke="var(--muted)"/><text x="32" y="79" text-anchor="middle">입력</text>
+          <rect x="96" y="10" width="86" height="30" rx="7" fill="var(--g4)" opacity=".18" stroke="var(--g4)"/><text x="139" y="29" text-anchor="middle">RF</text>
+          <rect x="96" y="60" width="86" height="30" rx="7" fill="var(--g4)" opacity=".18" stroke="var(--g4)"/><text x="139" y="79" text-anchor="middle">LightGBM</text>
+          <rect x="96" y="110" width="86" height="30" rx="7" fill="var(--g4)" opacity=".18" stroke="var(--g4)"/><text x="139" y="129" text-anchor="middle">Ridge</text>
+          <rect x="214" y="55" width="100" height="40" rx="8" fill="var(--g5)" opacity=".2" stroke="var(--g5)"/><text x="264" y="72" text-anchor="middle" font-weight="700">메타 학습기</text><text x="264" y="87" text-anchor="middle">(Ridge)</text>
+          <g stroke="var(--muted)" fill="none"><path d="M60 75 L96 25"/><path d="M60 75 L96 75"/><path d="M60 75 L96 125"/><path d="M182 25 L214 70"/><path d="M182 75 L214 75"/><path d="M182 125 L214 80"/></g>
+        </g>
+      </svg>
+      <ul>
+        <li>성격이 다른 3개 모델이 각자 예측 → 메타 학습기가 <b>“누구 말을 얼마나 믿을지” 학습</b></li>
+        <li>비유: 의사 3명의 진단을 원장이 경험으로 종합</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>⚖️ 그 외 조합 방식</h4>
+      <ul>
+        <li><b>Weighted Blending</b>: 검증 상위 3개를 오차가 작을수록 큰 비중(1/RMSE)으로 평균 — 비율을 <u>공식</u>으로 정함</li>
+        <li><b>Hybrid RF→BiLSTM</b>: RF가 중요 피처 20개를 고르면 BiLSTM이 그것만 학습 — 비서가 추린 서류를 분석가가 분석</li>
+      </ul>
+    </div>
+  </div>
+  <div class="take">이 그룹은 <b>결론을 내는 모델이 아니라, 결론에 이르는 길을 정한 모델</b>입니다.</div>
+</article>
+
+<article class="card" id="g5" style="--c:var(--g5)">
+  <h3><span class="num">5</span>최종 측정 도구 <span class="star">★★ 가장 중요</span></h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>뉴스 · 금융지표 · 가격 과거 중 어떤 피처가 예측에 기여하나?</div>
+
+  <div class="lab">
+    <div class="device">
+      <div style="font-size:12px;color:var(--muted);font-weight:700">측정 장비 (고정)</div>
+      <div class="big">LightGBM × 1</div>
+      <div class="spec">트리 600 · 깊이 5 · 학습률 0.04<br>L2 5.0 · 시드 42</div>
+    </div>
+    <div class="mid">⇄</div>
+    <div>
+      <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px">바꾸는 것: 시료(피처 조합)</div>
+      <div class="samples">
+        <div class="sample"><b>AR_Only</b><div class="bar"><span class="f-ar" style="width:35%">가격 과거</span></div></div>
+        <div class="sample"><b>Financial_Only</b><div class="bar"><span class="f-fin" style="width:21%">금융</span></div></div>
+        <div class="sample"><b>News_Pure</b><div class="bar"><span class="f-news" style="width:44%">뉴스</span></div></div>
+        <div class="sample"><b>AR+News</b><div class="bar"><span class="f-ar" style="width:35%">가격 과거</span><span class="f-news" style="width:44%">뉴스</span></div></div>
+        <div class="sample"><b>Full (71개)</b><div class="bar"><span class="f-ar" style="width:35%">가격 과거</span><span class="f-fin" style="width:21%">금융</span><span class="f-news" style="width:44%">뉴스</span></div></div>
+      </div>
+      <div class="legend"><span><i class="f-ar"></i>자기회귀 25</span><span><i class="f-fin"></i>금융지표 15</span><span><i class="f-news"></i>뉴스 31 (감성 16 + 임베딩 15)</span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="box">
+      <h4>왜 LightGBM인가?</h4>
+      <ul>
+        <li><b>비선형</b> 관계 포착 (VIX가 어느 선을 넘으면 급변 등)</li>
+        <li><b>공선성에 강함</b> — 영국 VIF &gt; 10 변수 존재</li>
+        <li><b>빠름</b> — 부트스트랩 5,000회 · Walk-Forward 반복 학습 가능</li>
+        <li>표 형태 데이터에서 일반적으로 강한 성능</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>왜 하나만, 그리고 고정인가?</h4>
+      <ul>
+        <li>피처 조합만 바꿔 비교하려면 <b>모델은 같아야</b> 함</li>
+        <li>모델마다 튜닝하면 차이가 “피처 덕분인지, 튜닝 운인지” 구분 불가</li>
+        <li>🔬 실험 비유: <b>장비 고정, 시료만 변경</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="take">Full/AR_Only는 <b>모델 조합이 아니라 피처 조합</b>입니다. 모델은 모두 같은 LightGBM.</div>
+</article>
+
+<article class="card" id="g6" style="--c:var(--g6)">
+  <h3><span class="num">6</span>방향성 확인용 모델</h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>방향성 결과가 과적합이나 우연은 아닌가?</div>
+  <div class="tbl"><table>
+    <thead><tr><th>모델</th><th>이 논문에서 쓴 이유</th></tr></thead>
+    <tbody>
+      <tr><td><b>로지스틱 회귀 (강한 L2)</b></td><td>유효 표본 약 90개 vs 피처 71개 → LightGBM은 과적합 우려. <u>단순한 모델로 교차 확인</u></td></tr>
+      <tr><td><b>중첩 WF 상위 3개 앙상블</b></td><td>매 기간 직전 성적 상위 3개를 평균. 미국 AUC 0.556 — <u>Holm 보정까지 통과한 유일한 방향성 결과</u></td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- ============ PART B ============ -->
+<h2 class="part"><span class="tag">PART B</span>평가 도구</h2>
+<p class="part-sub">“얼마나 잘 맞혔나 → 공정하게 시험 봤나 → 우연은 아닌가 → 데이터는 괜찮나” 순서입니다.</p>
+
+<article class="card" id="g7" style="--c:var(--e7)">
+  <h3><span class="num">7</span>점수 지표</h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>얼마나 잘 맞혔나?</div>
+  <div class="tbl"><table>
+    <thead><tr><th>지표</th><th>대상</th><th>뜻</th><th>쓴 이유</th></tr></thead>
+    <tbody>
+      <tr><td><b>로그 스케일 R²</b></td><td>변동성 (주 지표)</td><td>log 변동성의 변동 중 몇 %를 설명했나</td><td>위기 시기 극단값이 점수를 독점하지 않게 로그 변환</td></tr>
+      <tr><td><b>RMSE</b></td><td>예비 실험 · 블렌딩 가중치</td><td>평균 오차 크기</td><td>오차를 원래 단위로 보여줌</td></tr>
+      <tr><td><b>DA</b></td><td>예비 실험</td><td>오르내림 방향 적중률</td><td>수익률 예측의 실용성 확인</td></tr>
+      <tr><td><b>AUC</b></td><td>방향성 (주 지표)</td><td>상승일을 하락일보다 높게 순위 매길 확률 (0.5 = 찍기)</td><td><u>상승 편중 표본에 속지 않음</u></td></tr>
+      <tr><td><b>F1 · macro-F1</b></td><td>방향성 보조</td><td>상승·하락 각각의 정확도와 그 평균</td><td>“항상 상승”으로 찍는 착시를 드러냄 (지표 편향)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="take">상승 F1 0.751은 높아 보이지만 “항상 상승” 기준(0.763)과 비슷합니다 → 그래서 <b>AUC와 macro-F1을 함께</b> 보고.</div>
+</article>
+
+<article class="card" id="g8" style="--c:var(--e8)">
+  <h3><span class="num">8</span>검증 설계</h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>어떤 조건에서 시험을 봤나? 공정했나?</div>
+
+  <svg viewBox="0 0 640 210" width="100%" role="img" aria-label="8-fold 확장 Walk-Forward: 학습 구간이 점점 길어지고 그 다음 1구간을 시험" style="margin-bottom:12px">
+    <g font-family="inherit" font-size="11" fill="currentColor">
+      <text x="0" y="12" fill="var(--muted)">8-fold 확장 Walk-Forward (2018 ~ 2025)</text>
+      <g id="wf"></g>
+    </g>
+  </svg>
+
+  <div class="tbl"><table>
+    <thead><tr><th>설계</th><th>방식</th><th>쓴 이유</th></tr></thead>
+    <tbody>
+      <tr><td><b>Train / Val / Test 시간순 분할</b></td><td>과거로 학습 → 중간으로 조정 → 마지막으로 시험</td><td>미래 데이터가 학습에 섞이지 않게</td></tr>
+      <tr><td><b>TimeSeriesSplit</b></td><td>시간순 교차검증</td><td>하이퍼파라미터 탐색 시 누출 방지</td></tr>
+      <tr><td><b>8-fold 확장 Walk-Forward</b></td><td>시험 구간을 8번 옮겨가며 반복, 학습 구간은 점점 확장</td><td>한 번의 시험이 운이 좋았는지 확인 → <u>“변동폭이 성능을 좌우”</u> 발견</td></tr>
+      <tr><td><b>중첩 Walk-Forward</b></td><td>모델 고르기까지 과거 데이터로만 수행</td><td>모델 선택 과정의 낙관 편향까지 제거</td></tr>
+    </tbody>
+  </table></div>
+  <div class="take">미국 방향성 AUC: 단일 분할 0.587 → Walk-Forward 0.543. 설계에 따라 성능이 달라진다는 것 자체가 <b>평가 설계 편향</b>의 증거.</div>
+</article>
+
+<article class="card" id="g9" style="--c:var(--e9)">
+  <h3><span class="num">9</span>통계 검정</h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>이 결과가 우연이 아닌가?</div>
+  <div class="tbl"><table>
+    <thead><tr><th>검정</th><th>답하는 질문</th><th>쓴 이유 · 논문 예시</th></tr></thead>
+    <tbody>
+      <tr><td><b>블록 부트스트랩 (5,000회)</b></td><td>R² · AUC의 95% 신뢰구간은?</td><td>시계열은 앞뒤가 연결 → <u>며칠씩 덩어리로</u> 재표집. 미국 R² CI 0.140~0.476 (0 초과 → 유의), 영국은 0 포함</td></tr>
+      <tr><td><b>DM 검정</b><br><small>Diebold-Mariano</small></td><td>두 모델의 예측 오차 차이가 의미 있나?</td><td>Full vs 금융단독 p&lt;0.001 (유의) / Full vs AR_Only p=0.213 (유의하지 않음)</td></tr>
+      <tr><td><b>Holm 보정</b></td><td>여러 번 검정해서 우연히 걸린 건 아닌가?</td><td>검정을 많이 하면 하나쯤은 우연히 유의 → 기준을 엄격하게 조정</td></tr>
+      <tr><td><b>상관계수 검정</b></td><td>fold별 성능이 무엇과 연동되나?</td><td>변동폭 ↔ R²: 미국 +0.897 (p=0.003), 영국 +0.870 (p=0.005)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="take">신뢰구간 읽는 법: <b>R²는 0, AUC는 0.5</b>를 구간이 넘어서야 “우연 이상”.</div>
+</article>
+
+<article class="card" id="g10" style="--c:var(--e10)">
+  <h3><span class="num">10</span>데이터 진단</h3>
+  <div class="q"><small>이 그룹이 답하는 질문</small>입력 데이터 자체에 문제는 없나?</div>
+  <div class="tbl"><table>
+    <thead><tr><th>도구</th><th>하는 일</th><th>쓴 이유</th></tr></thead>
+    <tbody>
+      <tr><td><b>VIF</b></td><td>변수끼리 너무 비슷한지 측정 (10 이상이면 문제)</td><td>미국은 모두 3 이하. 영국 Euro Stoxx 50(33.1) · CAC 40(19.6) · DAX(13.8) → <u>공선성에 강한 트리 모델 채택 근거</u></td></tr>
+    </tbody>
+  </table></div>
+</article>
+
+<!-- ============ SUMMARY ============ -->
+<section id="summary">
+  <h2 class="part"><span class="tag">SUMMARY</span>한눈에 보기</h2>
+  <div class="tbl sum"><table>
+    <thead><tr><th>그룹</th><th>답하는 질문</th><th>핵심</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot" style="background:var(--g1)"></span>① 텍스트 변환</td><td>뉴스를 어떻게 숫자로?</td><td>FinBERT + PCA</td></tr>
+      <tr><td><span class="dot" style="background:var(--g2)"></span>② 최저 기준선</td><td>예측력이 있긴 한가?</td><td>Naive Mean</td></tr>
+      <tr><td><span class="dot" style="background:var(--g3)"></span>③ 표준 벤치마크</td><td>기존 방법보다 나은가?</td><td><b>HAR-RV</b>, GJR-GARCH</td></tr>
+      <tr><td><span class="dot" style="background:var(--g4)"></span>④ 탐색 후보</td><td>모델 탓인가? 무엇을 맞힐까?</td><td>예비 21개 → 모형 선택 5개 (Ridge·RF·XGB·LGBM·Stacking)</td></tr>
+      <tr><td><span class="dot" style="background:var(--g5)"></span>⑤ 최종 측정 도구</td><td>어떤 피처가 기여하나?</td><td><b>고정 LightGBM</b></td></tr>
+      <tr><td><span class="dot" style="background:var(--g6)"></span>⑥ 방향성 확인</td><td>과적합·우연은 아닌가?</td><td>로지스틱, 상위 3개 앙상블</td></tr>
+      <tr><td><span class="dot" style="background:var(--e7)"></span>⑦ 점수 지표</td><td>얼마나 잘 맞혔나?</td><td><b>로그 R²</b>, <b>AUC</b></td></tr>
+      <tr><td><span class="dot" style="background:var(--e8)"></span>⑧ 검증 설계</td><td>공정하게 시험 봤나?</td><td><b>8-fold Walk-Forward</b></td></tr>
+      <tr><td><span class="dot" style="background:var(--e9)"></span>⑨ 통계 검정</td><td>우연이 아닌가?</td><td><b>블록 부트스트랩</b>, <b>DM 검정</b></td></tr>
+      <tr><td><span class="dot" style="background:var(--e10)"></span>⑩ 데이터 진단</td><td>데이터에 문제 없나?</td><td>VIF</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="defense">
+    <h3>💬 디펜스용 한 줄 요약</h3>
+    <p>“모델은 역할별로 나눴습니다. 21개 후보로 수익률 예측 불가를 확인하고 표적을 정했으며, 최종 측정은 고정 LightGBM으로 피처 효과만 비교했고, 그 성능을 HAR-RV·GJR-GARCH와 블록 부트스트랩·DM 검정으로 검증했습니다.”</p>
+  </div>
+</section>
+
+<footer>석사학위논문 「뉴스 텍스트와 금융지표를 결합한 ETF 변동성 예측과 미래정보 편향」 디펜스 준비 자료</footer>
+</div>
+
+<script>
+// walk-forward diagram
+(function(){
+  var g=document.getElementById('wf'); if(!g) return;
+  var ns='http://www.w3.org/2000/svg', x0=56, W=570, rows=8, unit=W/16, y0=24, h=16, gap=4;
+  function el(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  for(var i=0;i<rows;i++){
+    var y=y0+i*(h+gap), trainU=8+i;
+    var lab=el('text',{x:0,y:y+12,fill:'var(--muted)'}); lab.textContent='fold '+(i+1); g.appendChild(lab);
+    g.appendChild(el('rect',{x:x0,y:y,width:trainU*unit-2,height:h,rx:4,fill:'var(--e8)',opacity:.28}));
+    g.appendChild(el('rect',{x:x0+trainU*unit,y:y,width:unit-2,height:h,rx:4,fill:'var(--g5)'}));
+  }
+  var ly=y0+rows*(h+gap)+8;
+  g.appendChild(el('rect',{x:x0,y:ly,width:12,height:10,rx:2,fill:'var(--e8)',opacity:.28}));
+  var t1=el('text',{x:x0+18,y:ly+9,fill:'var(--muted)'}); t1.textContent='학습 (점점 확장)'; g.appendChild(t1);
+  g.appendChild(el('rect',{x:x0+130,y:ly,width:12,height:10,rx:2,fill:'var(--g5)'}));
+  var t2=el('text',{x:x0+148,y:ly+9,fill:'var(--muted)'}); t2.textContent='시험 (매번 다음 구간)'; g.appendChild(t2);
+})();
+// theme toggle
+(function(){
+  var b=document.getElementById('themeBtn'), r=document.documentElement;
+  try{var s=localStorage.getItem('mg-theme'); if(s) r.setAttribute('data-theme',s);}catch(e){}
+  b.addEventListener('click',function(){
+    var cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var nx=cur==='dark'?'light':'dark'; r.setAttribute('data-theme',nx);
+    try{localStorage.setItem('mg-theme',nx);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

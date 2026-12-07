@@ -1,0 +1,48 @@
+PCA_SOLVER = full
+실제 뉴스 도착 거래일: {'US': {'trading_days': 3018, 'fresh_days': 178}, 'UK': {'trading_days': 3031, 'fresh_days': 542}}
+[base] US Full R2 +0.369 AR +0.323 | UK Full -0.153 AR +0.043 | US Full AUC 0.591 UK 0.485
+[lag1] US Full R2 +0.392 AR +0.323 | UK Full -0.060 AR +0.043 | US Full AUC 0.585 UK 0.484
+[zero] US Full R2 +0.361 AR +0.323 | UK Full -0.112 AR +0.043 | US Full AUC 0.582 UK 0.530
+[zero_ind] US Full R2 +0.326 AR +0.323 | UK Full -0.289 AR +0.043 | US Full AUC 0.590 UK 0.531
+[ffill_ind_age] US Full R2 +0.351 AR +0.323 | UK Full -0.153 AR +0.043 | US Full AUC 0.598 UK 0.467
+[cap5] US Full R2 +0.337 AR +0.323 | UK Full -0.157 AR +0.043 | US Full AUC 0.559 UK 0.526
+[cap20] US Full R2 +0.354 AR +0.323 | UK Full -0.144 AR +0.043 | US Full AUC 0.593 UK 0.508
+[cap60] US Full R2 +0.349 AR +0.323 | UK Full -0.150 AR +0.043 | US Full AUC 0.586 UK 0.502
+[purge5] US Full +0.330 AR +0.326 | UK Full -0.178 AR +0.034
+    purge scope       model   n   mean_r2  pos    r_disp    p_disp   r_level   p_level
+0       0    US  AR_Only_r2   8  0.125375    6  0.897215  0.002510 -0.434112  0.282521
+1       0    US     Full_r2   8 -0.013248    6  0.831251  0.010544 -0.471400  0.238338
+2       0    UK  AR_Only_r2   8 -0.135349    3  0.869519  0.005024  0.327344  0.428666
+3       0    UK     Full_r2   8 -0.088615    3  0.729214  0.040104  0.713720  0.046783
+4       0   ALL  AR_Only_r2  16 -0.004987    9  0.828608  0.000073  0.046224  0.865020
+5       0   ALL     Full_r2  16 -0.050932    9  0.800318  0.000197 -0.047046  0.862640
+6       5    US  AR_Only_r2   8  0.124346    6  0.910989  0.001647 -0.419041  0.301430
+7       5    US     Full_r2   8 -0.041098    6  0.828548  0.011035 -0.494307  0.213081
+8       5    UK  AR_Only_r2   8 -0.146830    3  0.882202  0.003734  0.361213  0.379332
+9       5    UK     Full_r2   8 -0.125742    3  0.673324  0.067197  0.598199  0.117228
+10      5   ALL  AR_Only_r2  16 -0.011242    9  0.835962  0.000055  0.087144  0.748277
+11      5   ALL     Full_r2  16 -0.083420    9  0.784757  0.000318 -0.086644  0.749678
+   purge market    group    a_orig    b_orig   a_noise   b_noise  max_abs_diff
+0      0     US  AR_Only -1.306731  0.709820 -1.433607  0.680851      0.126876
+1      0     UK  AR_Only -1.601151  0.704842 -1.760834  0.669062      0.159683
+2      0     US     Full -0.464650  0.931892 -0.657810  0.886868      0.193159
+3      0     UK     Full -1.447139  0.768231 -1.325548  0.789712      0.121592
+4      5     US  AR_Only -1.295081  0.711362 -1.295081  0.711362      0.000000
+5      5     UK  AR_Only -1.335739  0.758713 -1.335739  0.758713      0.000000
+6      5     US     Full -0.628486  0.896746 -0.628486  0.896746      0.000000
+7      5     UK     Full -0.954417  0.867155 -0.954417  0.867155      0.000000
+    purge market           segment       start         end     n
+0       0     US             train  2014-01-10  2022-05-18  2104
+1       0     US  calibration(val)  2022-05-19  2024-03-06   451
+2       0     US              test  2024-03-07  2025-12-23   452
+3       5     US             train  2014-01-10  2022-05-11  2099
+4       5     US  calibration(val)  2022-05-19  2024-02-28   446
+5       5     US              test  2024-03-07  2025-12-23   452
+6       0     UK             train  2014-01-10  2022-05-18  2016
+7       0     UK  calibration(val)  2022-05-19  2024-03-06   436
+8       0     UK              test  2024-03-07  2025-12-22   434
+9       5     UK             train  2014-01-10  2022-05-11  2011
+10      5     UK  calibration(val)  2022-05-19  2024-02-28   431
+11      5     UK              test  2024-03-07  2025-12-22   434
+
+완료 -> C:\Users\wkdkf\Desktop\stockpredict\02_성공실험_변동성방향성예측\피드백반영_v19\results
